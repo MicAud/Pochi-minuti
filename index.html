@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pochi minuti">
+<meta name="theme-color" content="#e8432d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="robots" content="noindex,nofollow">
+<title>Pochi minuti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un allenatore di casa, diretto e gentile, poche parole
+   IDEA: il cartellino di allenamento appeso al frigo, con il timer da cucina
+   PICTURE: grande anello del timer che si svuota, colorato per area
+   COLOUR and TYPE: rosso pomodoro per la forza, blu indaco per la mobilità, fondo bianco caldo; Archivo + Inter
+   LAYOUT: una colonna da telefono: scelta area, minuti, lista, avvio; schermata timer a tutto schermo */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#121110);--card:light-dark(#fff,#1d1b19);--ink:light-dark(#17140f,#f3efe8);--mute:light-dark(#6b645a,#a69e92);--line:light-dark(#e7e2d9,#2e2b27);--acc:#e8432d;--acc2:light-dark(#fdebe7,#3a1d17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.mob{--acc:#4f55d8;--acc2:light-dark(#ecedfd,#1f2147)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+main{max-width:640px;margin:0 auto;padding:20px 16px 120px}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
+h1{font-size:clamp(32px,8vw,44px);font-weight:800}
+.streak{font-size:14px;color:var(--mute);text-align:right}
+.streak b{display:block;font:700 22px Archivo,sans-serif;color:var(--ink)}
+.lbl{font-size:14px;font-weight:600;color:var(--mute);margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.plan{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.plan-h{padding:16px 18px;background:var(--acc2);display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.plan-h h2{font-size:24px}.plan-h span{color:var(--mute);font-size:14px;white-space:nowrap}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;display:flex;gap:12px;align-items:center;padding:12px 18px;min-height:56px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 14px Archivo,sans-serif}
+summary .t{flex:1;font-weight:600}summary .s{color:var(--mute);font-size:14px;white-space:nowrap}
+.how{padding:0 18px 14px 58px;color:var(--mute);font-size:15px}
+.how ol{margin:0;padding-left:18px}.how p{margin:6px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.btn{display:block;width:100%;max-width:608px;margin:0 auto;min-height:58px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:800 20px Archivo,sans-serif;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-size:17px;min-height:50px}
+.fig{width:100%;height:auto;display:block}
+.fig polyline,.fig path{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.fig .nr path{fill:var(--acc)}.fig circle{fill:var(--acc)}.fig .far{opacity:.4}
+.fig .gr{stroke:var(--line);stroke-width:2}.fig .pr{stroke:var(--mute);stroke-width:3;fill:none}.fig .pf{fill:var(--mute);opacity:.6}
+.fig .pt{stroke:var(--ink);stroke-width:3}.fig .mat{fill:var(--acc2)}.fig .lab{font-size:9px;fill:var(--mute);text-anchor:middle;font-family:Inter,sans-serif}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 10px;max-width:340px}
+.figs figure{margin:0;background:var(--bg);border-radius:12px;padding:6px}.figs figcaption{font-size:13px;text-align:center;color:var(--mute)}
+.figs.one{grid-template-columns:minmax(0,1fr);max-width:170px}
+.pfig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,300px)}.pfig.one{grid-template-columns:minmax(0,1fr);width:150px}
+.tips{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.tips h3{font-size:19px;margin-bottom:8px}.tips ul{margin:0;padding-left:20px}.tips li{margin:6px 0}.tips b{font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+#play{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;padding:16px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+#play.on{display:flex}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
+.top button{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif}
+.prog{height:6px;border-radius:3px;background:var(--line);margin:10px 0 0;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:10px 0;max-width:560px;margin:0 auto;width:100%}
+.phase{font:700 15px Inter,sans-serif;color:var(--acc)}
+.ring{position:relative;width:min(46vw,220px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ring .big{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(64px,20vw,104px);font-weight:800;font-variant-numeric:tabular-nums}
+#ex{font-size:clamp(28px,7vw,40px);font-weight:800}
+#cue{color:var(--mute);margin:0;max-width:46ch}
+#side{font-weight:600}
+#next{font-size:14px;color:var(--mute)}
+.ctl{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px;max-width:560px;margin:0 auto;width:100%}
+.ctl .btn{min-height:56px}
+.done{display:none;text-align:center}.done.on{display:block}
+.done h2{font-size:40px;margin:8px 0}
+@media(prefers-reduced-motion:reduce){.ring .fg,.prog i{transition:none}}
+</style>
+</head>
+<body>
+<main id="home">
+  <header>
+    <h1>Pochi minuti</h1>
+    <div class="streak"><b id="cnt">0</b>allenamenti fatti</div>
+  </header>
+  <div class="lbl">Cosa alleni</div>
+  <div class="chips" id="areas"></div>
+  <div class="lbl">Quanto tempo hai</div>
+  <div class="chips" id="mins"></div>
+  <section class="tips" id="tips"></section>
+  <section class="plan">
+    <div class="plan-h"><h2 id="ptitle"></h2><span id="pmeta"></span></div>
+    <div id="list"></div>
+  </section>
+  <p class="note">Tocca un esercizio per vedere come si fa. Muoviti senza dolore: fastidio leggero va bene, dolore acuto no. In caso di problemi di salute chiedi prima al medico. Gli esercizi di mobilità sono ispirati allo stile delle routine per chi sta molto seduto, descritti con parole nostre.</p>
+</main>
+<div class="bar" id="bar"><button class="btn" id="go">Inizia</button></div>
+
+<section id="play" aria-live="polite">
+  <div class="top"><span id="pos"></span><button id="stop">Esci</button></div>
+  <div class="prog"><i id="pbar"></i></div>
+  <div class="stage" id="stage">
+    <div class="phase" id="phase"></div>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="arc" cx="60" cy="60" r="52"/></svg><div class="big" id="sec">0</div></div>
+    <h2 id="ex"></h2>
+    <div id="pfig" class="pfig"></div>
+    <div id="side"></div>
+    <p id="cue"></p>
+    <div id="next"></div>
+  </div>
+  <div class="done" id="done">
+    <div class="phase">Finito</div>
+    <h2>Ottimo lavoro</h2>
+    <p id="dsum" style="color:var(--mute)"></p>
+    <button class="btn" id="again" style="margin-top:20px">Torna alla scelta</button>
+  </div>
+  <div class="ctl" id="ctl">
+    <button class="btn ghost" id="prev">Indietro</button>
+    <button class="btn" id="pause">Pausa</button>
+    <button class="btn ghost" id="skip">Salta</button>
+  </div>
+</section>
+
+<script>
+{
+// a: area, s: true = un lato per volta (cambio a metà), c: passaggi
+const EX=[
+// GAMBE
+{a:'gambe',n:'Squat a corpo libero',c:['Piedi larghi come le spalle, punte un po\' aperte','Scendi come per sederti, petto alto, ginocchia nella direzione delle punte','Spingi dai talloni e torna su'],e:'Più facile: siediti e alzati da una sedia.'},
+{a:'gambe',n:'Affondi indietro alternati',c:['In piedi, fai un passo lungo all\'indietro','Scendi finché il ginocchio dietro sfiora il pavimento','Torna su spingendo con la gamba davanti, poi cambia'],e:'Tieniti a un muro o a una sedia per l\'equilibrio.'},
+{a:'gambe',n:'Ponte per i glutei',c:['Sdraiato sulla schiena, ginocchia piegate, piedi a terra','Spingi coi talloni e solleva il bacino fino a una linea spalle-ginocchia','Stringi i glutei un secondo in alto e scendi piano'],e:'Più difficile: una gamba sola, cambia a metà.'},
+{a:'gambe',n:'Sedia al muro',c:['Schiena appoggiata al muro','Scivola giù fino ad avere le cosce quasi parallele al pavimento','Resta fermo e respira'],e:'Più facile: scendi meno.'},
+{a:'gambe',n:'Sollevamenti sulle punte',c:['In piedi, mani su un muro o un tavolo','Sali sulle punte più in alto che puoi','Scendi lentamente in 2-3 secondi'],e:'Più difficile: su un gradino, talloni fuori.'},
+{a:'gambe',n:'Squat sumo con pausa',c:['Piedi molto larghi, punte aperte','Scendi e resta giù 2 secondi','Risali con le ginocchia spinte verso l\'esterno'],e:''},
+// BRACCIA
+{a:'braccia',n:'Piegamenti inclinati',c:['Mani sul bordo di un tavolo o del divano, corpo dritto','Porta il petto verso le mani piegando i gomiti a 45°','Spingi via e torna su'],e:'Più facile: mani al muro. Più difficile: a terra.'},
+{a:'braccia',n:'Dip su sedia',c:['Mani sul bordo di una sedia stabile dietro di te','Piega i gomiti verso dietro e scendi di poco','Spingi e torna su senza alzare le spalle verso le orecchie'],e:'Ginocchia piegate per renderlo più facile.'},
+{a:'braccia',n:'Curl con bottiglie',c:['Una bottiglia d\'acqua o uno zaino per mano','Gomiti stretti ai fianchi, piega le braccia','Scendi lentamente'],e:''},
+{a:'braccia',n:'Piegamenti stretti inclinati',c:['Come i piegamenti inclinati, mani vicine','Gomiti che sfiorano i fianchi','Lavorano soprattutto i tricipiti'],e:''},
+{a:'braccia',n:'Plank con tocco spalla',c:['Posizione di piegamento, braccia tese','Tocca la spalla opposta con una mano, poi l\'altra','Bacino fermo, piedi larghi aiutano'],e:'Più facile: ginocchia a terra.'},
+// SPALLE
+{a:'spalle',n:'Cerchi con le braccia',c:['Braccia aperte a T','Piccoli cerchi in avanti, poi sempre più grandi','A metà cambia direzione'],e:'',s:'Cambia direzione'},
+{a:'spalle',n:'Y-T-W a pancia in giù',c:['Sdraiato a pancia in giù, fronte su un asciugamano','Solleva le braccia a forma di Y, poi T, poi W','Pollici verso l\'alto, scapole che si avvicinano'],e:'Si può fare anche in piedi, busto inclinato in avanti.'},
+{a:'spalle',n:'Angeli al muro',c:['Schiena, testa e glutei al muro','Braccia a cactus, gomiti e dorso delle mani verso il muro','Scivola su e giù lentamente senza staccare la schiena'],e:''},
+{a:'spalle',n:'Pike push-up facilitato',c:['Mani su una sedia o a terra, bacino alto a V rovesciata','Porta la testa verso le mani piegando i gomiti','Spingi e torna su'],e:'Più facile: scendi solo di poco.'},
+{a:'spalle',n:'Alzate laterali con bottiglie',c:['In piedi, bottiglie in mano lungo i fianchi','Alza le braccia ai lati fino all\'altezza delle spalle','Scendi in 3 secondi'],e:''},
+// MOBILITÀ
+{a:'mob',n:'Gatto e mucca',c:['A quattro zampe, mani sotto le spalle','Inspira: pancia giù, sguardo avanti','Espira: arrotonda la schiena vertebra per vertebra'],e:'Muoviti lento, segui il respiro.'},
+{a:'mob',n:'Squat profondo tenuto',c:['Scendi nello squat più basso che riesci, talloni a terra','Gomiti dentro le ginocchia per aprirle','Dondola piano da un lato all\'altro'],e:'Tieniti a una porta o un mobile, o metti un libro sotto i talloni.'},
+{a:'mob',n:'Anche 90/90',c:['Seduto a terra, entrambe le ginocchia piegate a 90°, una davanti e una di lato','Ruota le ginocchia verso l\'altro lato','Continua a cambiare lato, busto alto'],e:'Usa le mani dietro di te come appoggio.'},
+{a:'mob',n:'Allungamento del flessore dell\'anca',c:['In ginocchio su un cuscino, un piede avanti','Stringi il gluteo della gamba dietro e porta il bacino in avanti','Braccio dello stesso lato verso l\'alto'],e:'',s:'Cambia lato'},
+{a:'mob',n:'Libro che si apre',c:['Sdraiato su un fianco, ginocchia piegate, braccia tese davanti','Apri il braccio sopra verso l\'altro lato seguendolo con lo sguardo','Torna e ripeti; ginocchia sempre unite'],e:'Mobilizza la parte alta della schiena.',s:'Cambia lato'},
+{a:'mob',n:'Affondo con rotazione',c:['Affondo lungo, mani a terra dentro il piede davanti','Gomito verso il pavimento, poi braccio al cielo ruotando il busto','Torna e ripeti'],e:'Un ottimo esercizio "tutto in uno".',s:'Cambia lato'},
+{a:'mob',n:'Mento indietro e collo',c:['Seduto dritto, porta il mento indietro creando un doppio mento','Poi inclina piano l\'orecchio verso la spalla, un lato e l\'altro','Spalle basse e rilassate'],e:'Utile dopo tanto tempo al telefono o al PC.'},
+{a:'mob',n:'Passaggi con asciugamano',c:['Asciugamano teso tra le mani, presa larga','Porta le braccia tese sopra la testa e poi dietro, piano','Allarga la presa se senti fastidio'],e:'Apre spalle e petto.'},
+{a:'mob',n:'Piegamento in avanti morbido',c:['In piedi, ginocchia leggermente piegate','Scendi arrotolando la schiena dalla testa in giù','Risali lentamente una vertebra alla volta'],e:'Niente rimbalzi.'},
+{a:'mob',n:'Posizione del bambino',c:['In ginocchio, siediti sui talloni','Porta le braccia avanti e la fronte a terra','Respira lento allargando le costole'],e:'Ginocchia larghe se è più comodo.'}
+];
+// FIGURE: angoli in gradi, 0 = giù, 90 = avanti (destra), 180 = su, -90 = dietro
+const Q={t:105,L:[0,-90,-90],R:[0,-90,-90]};
+const IM=[
+[{A:[90,90],B:[90,90]},{t:145,L:[90,-20,90],R:[90,-20,90],A:[90,90],B:[90,90]}],
+[{},{L:[90,0,90],R:[-15,-100,30]}],
+[{t:-80,L:[160,-15,90],R:[160,-15,90],A:[95,95],B:[95,95]},{t:-70,L:[100,-10,90],R:[100,-10,90],A:[90,90],B:[90,90]}],
+[{p:'wall'},{L:[90,0,90],R:[90,0,90],p:'wall'}],
+[{A:[70,90],B:[70,90],p:'wallF'},{A:[70,90],B:[70,90],L:[0,0,20],R:[0,0,20],p:'wallF'}],
+[{f:1,L:[22,22,90],R:[-22,-22,-90]},{f:1,L:[60,10,90],R:[-60,-10,-90],A:[25,-120],B:[-25,120]}],
+[{t:125,L:[-55,-55,30],R:[-55,-55,30],p:'box'},{t:118,L:[-62,-62,30],R:[-62,-62,30],A:[-45,10],B:[-45,10],p:'box'}],
+[{L:[90,0,90],R:[90,0,90],A:[-15,-15],B:[-15,-15],p:'chair'},{L:[105,5,90],R:[105,5,90],A:[-100,-5],B:[-100,-5],p:'chair'}],
+[{p:'bot'},{A:[0,130],B:[0,130],p:'bot'}],
+0,
+[{t:114,L:[-66,-66,30],R:[-66,-66,30]},{t:114,L:[-66,-66,30],R:[-66,-66,30],A:[60,-130]}],
+[{f:1,A:[90,90],B:[-90,-90]},{f:1,A:[135,135],B:[-135,-135]}],
+[{f:1,A:[150,150],B:[-150,-150]},{f:1,A:[90,90],B:[-90,-90]}],
+[{f:1,A:[90,180],B:[-90,-180]},{f:1,A:[145,170],B:[-145,-170]}],
+[{t:55,L:[-10,-10,40],R:[-10,-10,40],A:[15,15],B:[15,15]},{t:40,L:[-10,-10,40],R:[-10,-10,40],A:[80,0],B:[80,0]}],
+[{f:1,A:[8,8],B:[-8,-8],p:'bot'},{f:1,A:[90,90],B:[-90,-90],p:'bot'}],
+[{...Q,c:-6,h:40},{...Q,c:9,h:-60}],
+[{t:155,L:[100,-25,90],R:[100,-25,90],A:[70,150],B:[70,150]}],
+[{g:0,f:1,L:[0,-90,-90],R:[90,180,180],A:[140,150],B:[-140,-150]},{g:0,f:1,L:[0,90,90],R:[-90,180,180],A:[140,150],B:[-140,-150]}],
+[{L:[90,0,90],R:[0,-90,-90]},{t:186,L:[95,15,90],R:[-25,-90,-90],A:[180,180]}],
+[{g:0,t:-90,L:[0,90,90],R:[0,90,90],A:[0,0],B:[0,0]},{g:0,t:-90,L:[0,90,90],R:[0,90,90],A:[180,180],B:[0,0]}],
+[{t:110,L:[95,-5,90],R:[-65,-65,30]},{t:110,L:[95,-5,90],R:[-65,-65,30],A:[180,180]}],
+[{f:1},{f:1,h:-40}],
+[{f:1,A:[25,15],B:[-25,-15],p:'tow'},{f:1,A:[165,170],B:[-165,-170],p:'tow'}],
+[{},{t:55,c:6,h:-20,L:[5,-5,90],R:[5,-5,90],A:[-30,-20],B:[-30,-20]}],
+[{t:80,h:10,L:[45,-90,-90],R:[45,-90,-90],A:[85,90],B:[85,90]}]
+];
+IM[9]=IM[6];
+function fig(o){
+  const f=o.f,D=f?{L:[8,0,90],R:[-8,0,-90],A:[12,0],B:[-12,0]}:{L:[0,0,90],R:[0,0,90],A:[0,0],B:[0,0]};
+  const P={t:180,c:0,h:0,g:1,...D,...o};
+  const d=a=>[Math.sin(a*Math.PI/180),Math.cos(a*Math.PI/180)],
+        mv=(p,a,l)=>{const v=d(a);return[p[0]+v[0]*l,p[1]+v[1]*l]};
+  const hip=[0,0],neck=mv(hip,P.t,34),head=mv(neck,P.t+P.h,9),pts=[];
+  const ox=f?7:0,hx=f?5:0;
+  const leg=(s,a)=>{const h=[hip[0]+s*hx,0],k=mv(h,a[0],24),an=mv(k,a[1],24),t=mv(an,a[2],7);pts.push(k,an,t);return[h,k,an,t]};
+  const arm=(s,a)=>{const sh=[neck[0]+s*ox,neck[1]],e=mv(sh,a[0],17),h=mv(e,a[1],16);pts.push(e,h);return[sh,e,h]};
+  const lL=leg(1,P.L),lR=leg(-1,P.R),aA=arm(1,P.A),aB=arm(-1,P.B);
+  pts.push(hip,neck,[head[0],head[1]+7],[head[0],head[1]-7],[head[0]-7,head[1]],[head[0]+7,head[1]]);
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  let x0=Math.min(...xs),x1=Math.max(...xs),y1=Math.max(...ys),y0=Math.min(...ys);
+  const G=132,dx=70-(x0+x1)/2,dy=P.g?G-y1:70-(y0+y1)/2;
+  const T=p=>`${(p[0]+dx).toFixed(1)},${(p[1]+dy).toFixed(1)}`;
+  const pl=a=>`<polyline points="${a.map(T).join(' ')}"/>`;
+  const X=p=>p[0]+dx,Y=p=>p[1]+dy;let pr='';
+  const hand=aA[2];
+  if(P.p==='wall')pr=`<line class="pr" x1="${x0+dx-6}" y1="20" x2="${x0+dx-6}" y2="${G}"/>`;
+  if(P.p==='wallF')pr=`<line class="pr" x1="${x1+dx+3}" y1="20" x2="${x1+dx+3}" y2="${G}"/>`;
+  if(P.p==='box')pr=`<rect class="pf" x="${X(hand)-12}" y="${Y(hand)+3}" width="24" height="${G-Y(hand)-3}" rx="2"/>`;
+  if(P.p==='chair'){const sy=Y(hand)+3,sx=X(hand);pr=`<path class="pr" d="M${sx-22} ${sy}H${sx+3}M${sx-20} ${sy}V${G}M${sx+1} ${sy}V${G}M${sx-20} ${sy}V${sy-30}"/>`}
+  if(P.p==='bot')pr=[aA[2],aB[2]].map(h=>`<rect class="pf" x="${X(h)-3}" y="${Y(h)-6}" width="6" height="12" rx="2"/>`).join('');
+  if(P.p==='tow')pr=`<line class="pt" x1="${X(aA[2])}" y1="${Y(aA[2])}" x2="${X(aB[2])}" y2="${Y(aB[2])}"/>`;
+  // busto (con curvatura c)
+  const m=[(hip[0]+neck[0])/2,(hip[1]+neck[1])/2],pv=d(P.t+90),cp=[m[0]+pv[0]*P.c*2,m[1]+pv[1]*P.c*2];
+  const torso=f?`<path d="M${T([hip[0]-hx,0])}L${T([hip[0]+hx,0])}L${T([neck[0]+ox-2,neck[1]])}L${T([neck[0]-ox+2,neck[1]])}Z"/>`:`<path d="M${T(hip)}Q${T(cp)} ${T(neck)}"/>`;
+  return `<svg viewBox="0 0 140 140" class="fig" aria-hidden="true">${P.g?`<line class="gr" x1="4" y1="${G+3}" x2="136" y2="${G+3}"/>`:''}${P.p==='bot'?'':pr}${P.g?'':'<rect class="mat" x="8" y="8" width="124" height="124" rx="10"/><text x="70" y="128" class="lab">visto dall\'alto</text>'}<g class="far">${pl(lR)}${pl(aB)}</g><g class="nr">${torso}${pl(lL)}${pl(aA)}<circle cx="${X(head)}" cy="${Y(head)}" r="7"/></g>${P.p==='bot'?pr:''}</svg>`;
+}
+
+EX.forEach((e,i)=>e.im=IM[i]);
+const AREAS=[{id:'gambe',n:'Gambe'},{id:'braccia',n:'Braccia'},{id:'spalle',n:'Spalle'},{id:'forza',n:'Forza completa'},{id:'mob',n:'Mobilità'}];
+const TIPS={forza:{h:'Come diventare più forte',l:[
+['Costanza prima di tutto.','Pochi minuti quasi ogni giorno rendono più di un\'ora una volta a settimana.'],
+['Arriva vicino alla fatica.','Le ultime ripetizioni devono costare fatica. Se finisci fresco, passa alla versione più difficile.'],
+['Aumenta un poco ogni settimana.','Più ripetizioni, discesa più lenta (3 secondi) o una variante più dura.'],
+['Recupera bene.','Dormi a sufficienza e metti un po\' di proteine in ogni pasto: i muscoli crescono mentre riposi.']]},
+mob:{h:'Come diventare più mobile',l:[
+['Poco ma spesso.','5 minuti al giorno, magari dopo tanto tempo seduto, funzionano meglio di una sessione lunga ogni tanto.'],
+['Respira nella posizione.','Espira lentamente e lascia andare: si guadagna mobilità rilassandosi, non forzando o facendo rimbalzi.'],
+['Fastidio sì, dolore no.','Resta a un\'intensità di 6 o 7 su 10.'],
+['Usa ciò che guadagni.','Durante la giornata scendi in squat per raccogliere le cose o siediti a terra: il corpo mantiene quello che usa.']]}};
+const figs=(e,cls)=>`<div class="${cls}${e.im.length<2?' one':''}">${e.im.map((p,j)=>cls==='figs'?`<figure>${fig(p)}<figcaption>${e.im.length<2?'Posizione':j?'Fine':'Inizio'}</figcaption></figure>`:fig(p)).join('')}</div>`;
+const MINS=[3,5,10];
+// tempi in secondi: lavoro / pausa
+const T={forza:[40,20],mob:[50,10]};
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let area=store.get('area','gambe'),mins=store.get('mins',5),plan=[];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kind=()=>area==='mob'?'mob':'forza';
+
+function pool(){
+  if(area==='forza'){ // alterna le tre zone
+    const g=['gambe','braccia','spalle'].map(a=>EX.filter(e=>e.a===a));const out=[];
+    for(let i=0;i<6;i++)for(const l of g)if(l[i])out.push(l[i]);return out;}
+  return EX.filter(e=>e.a===area);
+}
+function build(){
+  const [w,r]=T[kind()],n=Math.round(mins*60/(w+r)),p=pool();
+  plan=Array.from({length:n},(_,i)=>p[i%p.length]);
+}
+function render(){
+  document.body.classList.toggle('mob',area==='mob');
+  $('areas').innerHTML=AREAS.map(a=>`<button class="chip" data-a="${a.id}" aria-pressed="${a.id===area}">${a.n}</button>`).join('');
+  $('mins').innerHTML=MINS.map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m===mins}">${m} minuti</button>`).join('');
+  build();
+  const [w,r]=T[kind()];
+  $('ptitle').textContent=AREAS.find(a=>a.id===area).n;
+  $('pmeta').textContent=`${plan.length} esercizi · ${w}s + ${r}s pausa`;
+  $('list').innerHTML=plan.map((e,i)=>`<details><summary><span class="n">${i+1}</span><span class="t">${esc(e.n)}</span><span class="s">${w}s</span></summary><div class="how">${figs(e,'figs')}<ol>${e.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>${e.s?`<p>A metà: ${esc(e.s.toLowerCase())}.</p>`:''}${e.e?`<p>${esc(e.e)}</p>`:''}</div></details>`).join('');
+  $('cnt').textContent=store.get('done',0);
+  const tp=TIPS[kind()];$('tips').innerHTML=`<h3>${tp.h}</h3><ul>${tp.l.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')}</ul>`;
+}
+$('areas').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;area=b.dataset.a;store.set('area',area);render()});
+$('mins').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;mins=+b.dataset.m;store.set('mins',mins);render()});
+
+// suoni e voce
+let ac=null;
+function beep(f=880,d=.15){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.speak(u)}catch(e){}}
+let lock=null;async function wake(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(lock){lock.release();lock=null}}catch(e){}}
+
+// player: fasi = [prep 5s] poi per ogni esercizio [lavoro, pausa]
+let steps=[],si=0,left=0,dur=0,tm=null,paused=false;
+const C=2*Math.PI*52;$('arc').style.strokeDasharray=C;
+function start(){
+  const [w,r]=T[kind()];
+  steps=[{k:'prep',t:5,i:0}];
+  plan.forEach((e,i)=>{steps.push({k:'work',t:w,i});if(i<plan.length-1)steps.push({k:'rest',t:r,i:i+1})});
+  si=0;paused=false;$('pause').textContent='Pausa';
+  $('play').classList.add('on');$('stage').style.display='';$('ctl').style.display='';$('done').classList.remove('on');
+  beep(660,.05);wake(true);enter();clearInterval(tm);tm=setInterval(tick,1000);
+}
+function enter(){
+  const s=steps[si],e=plan[s.i];dur=left=s.t;
+  $('phase').textContent=s.k==='work'?'Vai':s.k==='rest'?'Pausa, preparati':'Si parte tra poco';
+  $('ex').textContent=e.n;$('pfig').outerHTML=figs(e,'pfig').replace('<div class="','<div id="pfig" class="');
+  $('cue').textContent=e.c.join('. ')+'.';
+  $('side').textContent='';
+  $('pos').textContent=`Esercizio ${s.i+1} di ${plan.length}`;
+  $('next').textContent=s.k==='work'&&plan[s.i+1]?`Dopo: ${plan[s.i+1].n}`:'';
+  $('pbar').style.width=(si/steps.length*100)+'%';
+  if(s.k==='work'){beep(990,.3);}else say(`${s.k==='prep'?'Primo':'Prossimo'}: ${e.n}`);
+  draw(true);
+}
+function draw(reset){
+  $('sec').textContent=left;
+  const arc=$('arc');
+  if(reset){arc.style.transition='none';arc.style.strokeDashoffset=0;arc.getBoundingClientRect();arc.style.transition=''}
+  else arc.style.strokeDashoffset=C*(1-left/dur);
+}
+function tick(){
+  if(paused)return;
+  left--;const s=steps[si],e=plan[s.i];
+  if(s.k==='work'&&e.s&&left===Math.floor(dur/2)){$('side').textContent=e.s;beep(740,.2);say(e.s)}
+  if(left>0&&left<=3)beep(520,.08);
+  if(left<=0){next();return}
+  draw();
+}
+function next(){si++;if(si>=steps.length)finish();else enter()}
+function finish(){
+  clearInterval(tm);wake(false);beep(990,.2);setTimeout(()=>beep(1320,.4),220);say('Finito, ottimo lavoro');
+  const d=store.get('done',0)+1;store.set('done',d);
+  $('stage').style.display='none';$('ctl').style.display='none';$('done').classList.add('on');$('pbar').style.width='100%';
+  $('dsum').textContent=`${mins} minuti di ${AREAS.find(a=>a.id===area).n.toLowerCase()}, ${plan.length} esercizi. Totale: ${d} allenamenti.`;
+}
+function exit(){clearInterval(tm);wake(false);try{speechSynthesis.cancel()}catch(e){}$('play').classList.remove('on');render()}
+$('go').addEventListener('click',start);
+$('stop').addEventListener('click',exit);
+$('again').addEventListener('click',exit);
+$('skip').addEventListener('click',next);
+$('prev').addEventListener('click',()=>{si=Math.max(0,si-(steps[si].k==='work'?1:2));enter()});
+$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'Riprendi':'Pausa';$('phase').textContent=paused?'In pausa':(steps[si].k==='work'?'Vai':'Pausa, preparati')});
+render();
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
